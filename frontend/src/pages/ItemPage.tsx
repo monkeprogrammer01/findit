@@ -4,6 +4,7 @@ import { ApiError } from "../api/client";
 import { useAuth } from "../auth/AuthProvider";
 import { loadItem, type FoundItem } from "../catalog/api";
 import { CATEGORY_LABEL, formatFoundDate, LOCATION_LABEL, STATUS_LABEL } from "../catalog/labels";
+import { ClaimForm } from "../components/ClaimForm";
 import { ItemPhoto } from "../components/ItemPhoto";
 
 export function ItemPage() {
@@ -54,12 +55,12 @@ export function ItemPage() {
           {error}
         </p>
       ) : null}
-      {item ? <ItemCard item={item} /> : null}
+      {item && token ? <ItemCard item={item} token={token} /> : null}
     </>
   );
 }
 
-function ItemCard({ item }: { item: FoundItem }) {
+function ItemCard({ item, token }: { item: FoundItem; token: string }) {
   const [active, setActive] = useState(0);
   const photo = item.photo_urls[active] ?? item.photo_urls[0];
 
@@ -97,6 +98,7 @@ function ItemCard({ item }: { item: FoundItem }) {
           {item.color ? ` · ${item.color}` : ""}
         </p>
         {item.description ? <p className="detail-text">{item.description}</p> : null}
+        <ClaimForm token={token} itemId={item.id} status={item.status} />
       </div>
     </article>
   );
