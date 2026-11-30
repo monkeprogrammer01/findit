@@ -5,6 +5,9 @@ import { homePath } from "../auth/types";
 import { Shell } from "../layout/Shell";
 import { CatalogPage } from "../pages/CatalogPage";
 import { ItemPage } from "../pages/ItemPage";
+import { LostNewPage } from "../pages/LostNewPage";
+import { LostPage } from "../pages/LostPage";
+import { LostReportPage } from "../pages/LostReportPage";
 import { PlaceholderPage } from "../pages/PlaceholderPage";
 
 function HomeRedirect() {
@@ -19,15 +22,9 @@ export function AppRoutes() {
         <Route element={<RoleGate allow={["student"]} />}>
           <Route path="/" element={<CatalogPage />} />
           <Route path="/items/:id" element={<ItemPage />} />
-          <Route
-            path="/lost"
-            element={
-              <PlaceholderPage
-                title="Мои потери"
-                text="Отчёт о потере и совпадения с тем, что уже лежит на стойке."
-              />
-            }
-          />
+          <Route path="/lost" element={<LostPage />} />
+          <Route path="/lost/new" element={<LostNewPage />} />
+          <Route path="/lost/:id" element={<LostReportPage />} />
           <Route
             path="/claims"
             element={
