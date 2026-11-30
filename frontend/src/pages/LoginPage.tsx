@@ -89,12 +89,6 @@ export function LoginPage() {
             {error}
           </p>
         ) : null}
-
-        <p className="auth-foot">
-          Пароля в FindIt нет: в университете личность проверяет SSO. Локально войдите почтой
-          student001@sdu.edu.kz, desk001@sdu.edu.kz или admin001@sdu.edu.kz. Роль придёт вместе с
-          профилем.
-        </p>
       </div>
     </main>
   );

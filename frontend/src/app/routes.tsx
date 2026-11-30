@@ -3,6 +3,8 @@ import { RoleGate } from "../auth/RoleGate";
 import { useAuth } from "../auth/AuthProvider";
 import { homePath } from "../auth/types";
 import { Shell } from "../layout/Shell";
+import { CatalogPage } from "../pages/CatalogPage";
+import { ItemPage } from "../pages/ItemPage";
 import { PlaceholderPage } from "../pages/PlaceholderPage";
 
 function HomeRedirect() {
@@ -15,15 +17,8 @@ export function AppRoutes() {
     <Routes>
       <Route element={<Shell />}>
         <Route element={<RoleGate allow={["student"]} />}>
-          <Route
-            path="/"
-            element={
-              <PlaceholderPage
-                title="На хранении"
-                text="Список найденных вещей: поиск, категория и карточка, в которой студент отвечает на проверочные вопросы."
-              />
-            }
-          />
+          <Route path="/" element={<CatalogPage />} />
+          <Route path="/items/:id" element={<ItemPage />} />
           <Route
             path="/lost"
             element={
