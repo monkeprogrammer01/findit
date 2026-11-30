@@ -596,6 +596,68 @@ a:focus-visible {
   max-width: 62ch;
 }
 
+.claim {
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+  max-width: 520px;
+}
+
+.claim h2 {
+  font-size: 18px;
+}
+
+.claim-lede,
+.claim-note {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.claim-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.field textarea {
+  min-height: 88px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 400;
+  resize: vertical;
+}
+
+.field textarea:focus {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+  border-color: var(--primary);
+}
+
+.claim .alert-error,
+.claim .alert-ok {
+  margin-top: 0;
+}
+
+.alert-ok {
+  margin-top: 16px;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  background: #ecfdf3;
+  color: #166534;
+  font-size: 14px;
+}
+
+.alert-ok a {
+  color: inherit;
+  font-weight: 600;
+}
+
 @media (max-width: 720px) {
   .header-inner {
     height: auto;
