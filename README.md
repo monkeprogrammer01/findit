@@ -153,6 +153,25 @@ pip install -r requirements-dev.txt
 uvicorn app.main:app --reload
 ```
 
+## Running the frontend
+
+The React app is a shell: local sign-in, navigation by role, and empty screens.
+Catalog, claims, and admin pages are not wired up yet.
+
+The API must already be running (`FINDIT_ENVIRONMENT=local`, default port 8000).
+The dev server proxies `/api` to http://localhost:8000.
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open http://localhost:5173 and sign in with a campus email. Locally those are
+`student001@sdu.edu.kz`, `desk001@sdu.edu.kz` and `admin001@sdu.edu.kz`.
+The app opens the section for the role returned by `GET /me`.
+The token stays in the browser tab until you close it or press **Выйти**.
+
 Before pushing, run the same checks as CI (from `backend/`):
 
 ```bash
