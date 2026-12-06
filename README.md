@@ -11,7 +11,7 @@
 | Yerkebulan Kenzhegali | 240107051 |
 | Arsen Seitkali | 240107064 |
 | Begzhan Imangali | 240107042 |
-| Zhumash Nurdaulet | 240107053 |
+| Zhumash Nurdaulet (left the team) | 240107053 |
 
 ## Problem
 
@@ -187,7 +187,7 @@ integration tests, frontend build, `docker compose config` and image builds.
 | Yerkebulan Kenzhegali (240107051) | Found-item cataloging and photos (FR-02), search, matching (FR-03), email notifications, claims with the State pattern (FR-04), handover (FR-05), `ItemReturned` event with a duplicate-safe statistics consumer; ADR-002, ADR-003 | Commits `4b72e88`, `e27d5c7`, `d7fc851`, `097e164`, `bf87a9b`, `9a060e2`, `4024dba`; PR #10–#15, #19 |
 | Arsen Seitkali (240107064) | Repository and FastAPI skeleton, Docker Compose, backend Dockerfile, GitHub Actions CI; React frontend: login shell, catalog, claim form, lost reports with match scores; `LostReportCreated` audit event | Commits `43307e9`, `b60d4af`, `abb7e72`, `8854a8a`, `bad565b`, `26d51f2`, `41f8217`; PR #1–#3, #20–#24 |
 | Begzhan Imangali (240107042) | Database and migrations, SSO/JWT auth, roles with 403 + audit, AES-256-GCM encryption, lost reports (FR-01), retention job and quarterly report (FR-06), admin endpoints, load test; Milestone 4: logs/metrics/readiness, nginx + two instances + migration job, resilience and PostgreSQL tests, ADR-004, ADR-005 | Commits `7401d91`, `39029e8`, `ed6563c`, `380f3e1`, `55b4594`, `41e63f3`, `deef117`, `cc7dc88`; PR #4–#9, #16–#18; branch `milestone-4/final-architecture` |
-| Zhumash Nurdaulet (240107053) | TODO: team to fill in | TODO |
+| Zhumash Nurdaulet (240107053) | Left the team; no contribution to Milestone 4 | — |
 
 ## Known limitations
 
