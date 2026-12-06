@@ -46,3 +46,28 @@ is appended to the audit log.
   local-account alternative.
 - FindIt depends on the university identity service. Role names inside FindIt must
   be mapped from SSO identities and reviewed when campus directory groups change.
+
+## Amendment 1 (Milestone 3, 8 November 2026)
+
+The decision is unchanged. Implementing it changed three details:
+
+1. **401 and 403 are separate.** A missing, expired or badly signed token gets
+   401 (the caller is not identified). A valid token with the wrong role gets 403
+   with a generic body and an audit entry (role, method, path).
+2. **Development SSO.** Tokens are verified as RS256 against the SSO JWKS URL.
+   Only when `FINDIT_ENVIRONMENT=local` and no JWKS URL is set does the
+   application mount `/dev-sso/token`. The university has not issued OIDC
+   credentials for the project.
+3. **Users are created on first login.** The campus ID is stored with
+   AES-256-GCM, and an HMAC-SHA256 hash is used for lookup.
+
+## Amendment 2 (Milestone 4, 6 December 2026)
+
+1. **Production cannot start with development settings.** Outside `local`,
+   `create_app()` raises `UnsafeConfiguration` if the JWKS URL, the AES key, a
+   non-default campus-ID hash key or the metrics token is missing. This closes the
+   risk named in amendment 1 ("dev SSO would be reachable").
+2. **One dev-SSO key for all instances.** With two backend instances (ADR-004),
+   the development key is created once in a shared file (`O_EXCL`, mode 0600), so
+   both instances accept the same tokens.
+3. **Every 401/403 is also a log line and a metric** (ADR-005).

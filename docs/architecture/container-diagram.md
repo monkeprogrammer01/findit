@@ -1,4 +1,4 @@
-# Container diagram
+# Container diagram (Milestone 4)
 
 ```mermaid
 flowchart LR
@@ -7,24 +7,37 @@ flowchart LR
     sysadmin([System admin])
 
     subgraph findit [FindIt system]
-        web[Web application<br/><i>browser UI</i>]
-        api[FindIt application<br/><i>API monolith</i>]
-        db[(Relational database<br/>items, claims, roles, audit)]
-        photos[(Photo store<br/>item photos, 10 GB cap)]
+        web["Web application<br/><i>React 19 + nginx</i><br/>UI, reverse proxy, load balancer"]
+        api["FindIt application<br/><i>FastAPI monolith, 2 instances</i><br/>reports, matching, claims,<br/>handover, retention, audit"]
+        migrate["Migration job<br/><i>Alembic, runs once per deploy</i>"]
+        db[("Relational database<br/><i>PostgreSQL 17</i><br/>items, claims, roles, audit, events")]
+        photos[("Photo store<br/><i>Docker volume</i><br/>item photos, 10 GB cap")]
     end
 
-    sso[[University SSO]]
-    notify[[Email / SMS gateway]]
+    sso[["University SSO<br/>dev SSO in local mode"]]
+    notify[["Email / SMS gateway<br/>MailHog in local mode"]]
+    prom[["Prometheus<br/>(optional, campus IT)"]]
 
     student -- "HTTPS: report, search, claim" --> web
-    desk -- "HTTPS: catalog and handover" --> web
+    desk -- "HTTPS: catalog, approve, handover" --> web
     sysadmin -- "HTTPS: roles, retention, audit" --> web
-    web -- "REST: JSON requests" --> api
+    web -- "/api → REST JSON + Bearer JWT<br/>round robin, failover" --> api
+    migrate -- "DDL: alembic upgrade head" --> db
     api -- "SQL" --> db
-    api -- "photos" --> photos
-    api -- "OIDC: validate JWT identity" --> sso
-    api -- "notify: match and claim status" --> notify
+    api -- "files" --> photos
+    api -- "OIDC: RS256 JWT via JWKS" --> sso
+    api -- "SMTP, after the response" --> notify
+    prom -- "GET /metrics (token)" --> api
 ```
 
-The load balancer runs two instances of the FindIt application for availability;
-it is a deployment mechanism, not a separate container.
+What is new since Milestone 3:
+
+- The **web application** is built (React + Vite) and served by **nginx**, which
+  also proxies `/api` to the backend and balances between two instances.
+- The **FindIt application** runs as **two identical instances** (`backend-a`,
+  `backend-b`). It is still one container image — not two services.
+- A one-shot **migration job** runs `alembic upgrade head` before the instances
+  start. It has no business logic and exits when the schema is current.
+- The backend exposes `/health`, `/health/ready` and `/metrics`.
+
+See [architecture-changes.md](architecture-changes.md) for the reasons.
