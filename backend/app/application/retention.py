@@ -9,6 +9,7 @@ from app.application.audit import log_event
 from app.config import get_settings
 from app.infrastructure.db.models import Claim, ClaimStatus, FoundItem, FoundItemStatus
 from app.infrastructure.db.session import SessionLocal
+from app.infrastructure.observability import RETENTION_RUNS
 
 logger = logging.getLogger(__name__)
 
@@ -47,7 +48,13 @@ def mark_overdue_items(db: Session, now: datetime | None = None) -> int:
 
 def run_retention_job() -> int:
     """Запускается по расписанию: сама открывает сессию базы."""
-    with SessionLocal() as db:
-        count = mark_overdue_items(db)
+    try:
+        with SessionLocal() as db:
+            count = mark_overdue_items(db)
+    except Exception:
+        RETENTION_RUNS.labels("failed").inc()
+        logger.exception("Retention job failed")
+        raise
+    RETENTION_RUNS.labels("ok").inc()
     logger.info("Retention job: %s items marked eligible_for_disposal", count)
     return count

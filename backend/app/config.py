@@ -29,6 +29,29 @@ class Settings(BaseSettings):
     smtp_port: int = 1025
     mail_from: str = "FindIt <noreply@findit.local>"
 
+    # Milestone 4: observability and deployment
+    log_level: str = "INFO"
+    log_format: str = "json"  # "json" for containers, "text" for reading in a terminal
+    metrics_token: str | None = None  # if set, GET /metrics needs "Bearer <token>"
+    root_path: str = ""
+    # local mode only: shared dev-SSO signing key, so all instances accept the same tokens
+    dev_sso_key_file: str | None = None  # "/api" behind nginx, so Swagger UI works at /api/docs
+
+    def production_problems(self) -> list[str]:
+        """Settings that must never reach a non-local environment (ADR-001, C-02)."""
+        if self.environment == "local":
+            return []
+        problems = []
+        if not self.oidc_jwks_url:
+            problems.append("FINDIT_OIDC_JWKS_URL is not set: tokens could not be verified")
+        if not self.encryption_key:
+            problems.append("FINDIT_ENCRYPTION_KEY is not set: C-02 needs a real AES-256 key")
+        if self.campus_id_hash_key == "dev-only-change-me":
+            problems.append("FINDIT_CAMPUS_ID_HASH_KEY still has the development value")
+        if not self.metrics_token:
+            problems.append("FINDIT_METRICS_TOKEN is not set: /metrics would be public")
+        return problems
+
 
 @lru_cache
 def get_settings() -> Settings:
