@@ -1,5 +1,9 @@
 # Class diagram — claim flow (State pattern, ADR-002)
 
+![claim-flow-class-diagram](diagrams/claim-flow-class-diagram.png)
+
+PNG export of the Mermaid source below.
+
 The Milestone 3 report showed "Syntax error in text" for this diagram because the
 Mermaid source was invalid. This version uses only plain `classDiagram` syntax.
 

@@ -1,5 +1,9 @@
 # Component diagram — FindIt application container
 
+![component-diagram](diagrams/component-diagram.png)
+
+PNG export of the Mermaid source below.
+
 The FindIt application is a layered modular monolith. This diagram opens the
 container and shows the components of the claim-and-handover flow, which is the
 most important part of the system (FR-03, FR-04, FR-05).

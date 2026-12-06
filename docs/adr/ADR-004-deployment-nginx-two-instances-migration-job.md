@@ -29,6 +29,15 @@ One `docker-compose.yml` describes the production-like deployment:
   backends start only after it succeeds (`service_completed_successfully`).
 - **db** — PostgreSQL 17 with a named volume; port bound to 127.0.0.1 only.
 
+## Reasons
+
+- QA-1 needs the service to survive one failed instance: two instances behind
+  nginx plus automatic restart give that on a single low-tier VM (C-01).
+- A fresh database had no tables; the schema must be created by the deployment
+  itself, and exactly once, not by two instances at the same time.
+- Only nginx is public, so the backend, database and metrics are not reachable
+  from outside.
+
 ## Alternatives considered
 
 - **Run migrations in each backend's entrypoint.** Two instances would run DDL at

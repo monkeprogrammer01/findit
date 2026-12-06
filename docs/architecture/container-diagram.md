@@ -1,5 +1,9 @@
 # Container diagram (Milestone 4)
 
+![container-diagram](diagrams/container-diagram.png)
+
+PNG export of the Mermaid source below.
+
 ```mermaid
 flowchart LR
     student([Students and staff])

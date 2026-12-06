@@ -26,6 +26,14 @@ wrong number, and nobody notices.
   instances race past the check, PostgreSQL rejects the second insert and the
   consumer rolls back.
 
+## Reasons
+
+- Handover is the most safety-critical code; reports must not change it.
+- An event can arrive twice (retry, replay) and two instances run at once, so
+  counting must be idempotent, and the database key is the only check that also
+  holds under a race.
+- An in-process bus needs no extra container, which C-01 does not allow.
+
 ## Alternatives considered
 
 - **Increment the counter directly inside `hand_over()`.** Simplest, but every new

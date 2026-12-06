@@ -1,5 +1,9 @@
 # Deployment diagram (Milestone 4)
 
+![deployment-diagram](diagrams/deployment-diagram.png)
+
+PNG export of the Mermaid source below.
+
 One Docker host (a low-tier VM, constraint C-01) runs the whole system with
 `docker compose up -d --build`.
 

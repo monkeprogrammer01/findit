@@ -36,6 +36,14 @@ Use the **State** pattern in `backend/app/domain/claim_states.py`.
 The domain module does not import SQLAlchemy or FastAPI, so the rules are tested
 without a database (`tests/test_claims.py::test_state_rules`).
 
+## Reasons
+
+- The same status rules are needed in four places; one state class per status
+  keeps them in one place.
+- Actions are refused by default, so a forgotten case cannot allow a second
+  handover.
+- The rules can be unit-tested without a database.
+
 ## Alternatives considered
 
 - **`if`/`elif` on `claim.status` in each endpoint.** Simpler at first, but the

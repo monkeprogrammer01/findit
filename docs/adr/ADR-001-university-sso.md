@@ -22,6 +22,15 @@ answers stay behind an authorisation check in the application: a student token
 cannot read them, and a desk-admin token can. A rejected call returns HTTP 403 and
 is appended to the audit log.
 
+## Reasons
+
+- The university already owns campus identities; a second password store would
+  copy them and become a breach target.
+- FR-05 checks the student's campus identity at handover, so login must use the
+  same identity.
+- One JWT check in the application gives 401/403 and the audit entry in one
+  place (QA-3).
+
 ## Alternatives considered
 
 - Local email and password accounts, stored in the FindIt database.

@@ -26,6 +26,14 @@ restoration ≤ 60 s (QA-1) and 100 % of unauthorised attempts blocked and logge
 - **Alerts:** rules in `docs/observability/prometheus-alerts.yml`, evaluated by
   campus IT's Prometheus if available.
 
+## Reasons
+
+- With two instances one request id is the only way to follow a user action.
+- QA-2 (p95 ≤ 1.5 s) and QA-3 (every rejected call logged) need numbers, not
+  only an audit table.
+- JSON logs and an in-process metrics library add no container (C-01) and keep
+  data on campus (C-02).
+
 ## Alternatives considered
 
 - **Plain-text logs only.** Cannot be filtered by request id or status.
