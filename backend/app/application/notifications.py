@@ -12,6 +12,7 @@ from typing import Protocol
 from fastapi import BackgroundTasks
 
 from app.infrastructure.db.models import User
+from app.infrastructure.observability import NOTIFICATION_FAILURES
 
 log = logging.getLogger("findit.notifications")
 
@@ -81,4 +82,5 @@ def _send_safely(notifier: Notifier, message: Message) -> None:
     try:
         notifier.send(message)
     except Exception:
+        NOTIFICATION_FAILURES.inc()
         log.exception("failed to send notification %r", message.subject)

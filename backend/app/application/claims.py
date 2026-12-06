@@ -22,6 +22,7 @@ from app.infrastructure.db.models import (
     User,
     VerificationMethod,
 )
+from app.infrastructure.observability import BUSINESS_EVENTS
 
 
 @dataclass
@@ -61,6 +62,7 @@ def submit_claim(db: Session, user: User, item_id: int, answers: dict[int, str])
     db.add(claim)
     db.commit()
     db.refresh(claim)
+    BUSINESS_EVENTS.labels("claim_submitted").inc()
     return claim
 
 
@@ -183,6 +185,7 @@ def hand_over(
         details=(f"claim={claim.id} item={claim.found_item_id} method={verification_method.value}"),
     )
     db.refresh(handover)
+    BUSINESS_EVENTS.labels("handover").inc()
 
     if events is not None:
         item = db.get(FoundItem, claim.found_item_id)

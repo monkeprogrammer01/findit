@@ -19,7 +19,7 @@
 
     cd backend
     SCHEDULER_ENABLED=false uvicorn app.main:app --port 8000
-    locust -f loadtest/locustfile.py --host http://localhost:8000 --headless -u 50 -r 5 -t 3m --csv ../docs/loadtest/results --html ../docs/loadtest/report.html
+    locust -f loadtest/locustfile.py --host http://localhost:8000 --headless -u 50 -r 5 -t 3m --csv ../docs/testing/loadtest/results --html ../docs/testing/loadtest/report.html
 
 ## Результаты (мс)
 | Запрос | Запросов | Ошибок | p50 | p95 | p99 |
@@ -34,4 +34,4 @@
 ## Вывод
 Худший p95 среди поисковых запросов = **43 мс**, требование ≤ 1500 мс **выполнено**.
 
-Полный отчёт: `docs/loadtest/report.html`, сырые данные: `docs/loadtest/results_*.csv`.
+Полный отчёт: `docs/testing/loadtest/report.html`, сырые данные: `docs/testing/loadtest/results_*.csv`.

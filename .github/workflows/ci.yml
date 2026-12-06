@@ -37,11 +37,65 @@ jobs:
       - name: Run tests
         run: pytest
 
-  backend-image:
-    name: Backend Docker image
+  # Milestone 4: the same API flow on a real PostgreSQL 17, migrations included
+  backend-postgres:
+    name: Backend integration tests (PostgreSQL)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      FINDIT_TEST_POSTGRES_URL: postgresql+psycopg://postgres:test@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements*.txt
+
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+
+      - name: Run PostgreSQL tests
+        run: pytest -m postgres -v
+
+  frontend:
+    name: Frontend build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - run: npm ci
+      - run: npm run build
+
+  images:
+    name: Docker images and compose file
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
 
-      - name: Build image
-        run: docker build -t findit-backend backend
+      - name: Validate docker-compose.yml
+        run: cp .env.example .env && docker compose config --quiet
+
+      - name: Build images
+        run: docker compose build

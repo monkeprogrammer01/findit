@@ -1,3 +1,4 @@
+import logging
 from typing import Annotated
 
 from fastapi import Depends, HTTPException, Request, status
@@ -9,6 +10,9 @@ from app.application.auth import get_or_create_user
 from app.infrastructure.auth.tokens import TokenError, verify_token
 from app.infrastructure.db.models import User, UserRole
 from app.infrastructure.db.session import get_db
+from app.infrastructure.observability import AUTH_FAILURES
+
+log = logging.getLogger("findit.security")
 
 # auto_error=False: иначе FastAPI вернёт 403, а нам нужен 401
 bearer_scheme = HTTPBearer(auto_error=False)
@@ -18,6 +22,8 @@ Credentials = Annotated[HTTPAuthorizationCredentials | None, Depends(bearer_sche
 
 
 def _unauthorized(detail: str) -> HTTPException:
+    AUTH_FAILURES.labels("401").inc()
+    log.warning("unauthenticated call rejected", extra={"status": 401, "reason": detail})
     return HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail=detail,
@@ -51,6 +57,11 @@ def forbid(request: Request, db: Session, user: User, reason: str) -> HTTPExcept
         method=request.method,
         path=request.url.path,
         details=reason,
+    )
+    AUTH_FAILURES.labels("403").inc()
+    log.warning(
+        "forbidden call rejected",
+        extra={"status": 403, "user_id": user.id, "path": request.url.path, "reason": reason},
     )
     # В ответ не попадает ничего, кроме общего текста: причина только в журнале
     return HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Forbidden")

@@ -20,6 +20,10 @@ class PhotoStore(Protocol):
         """Сколько байт уже занято, нужно для лимита 10 ГБ (C-01)."""
         ...
 
+    def is_writable(self) -> bool:
+        """Для /health/ready: можно ли сейчас сохранить фото."""
+        ...
+
 
 class LocalPhotoStore:
     def __init__(self, root: str | Path) -> None:
@@ -47,6 +51,15 @@ class LocalPhotoStore:
 
     def total_size(self) -> int:
         return sum(p.stat().st_size for p in self._root.rglob("*") if p.is_file())
+
+    def is_writable(self) -> bool:
+        probe = self._root / ".ready-probe"
+        try:
+            probe.write_bytes(b"ok")
+            probe.unlink()
+        except OSError:
+            return False
+        return True
 
 
 def get_photo_store() -> PhotoStore:
