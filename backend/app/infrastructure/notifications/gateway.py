@@ -15,8 +15,18 @@ log = logging.getLogger("findit.notifications")
 
 
 class SmtpEmailSender:
-    def __init__(self, host: str, port: int, sender: str) -> None:
+    def __init__(
+        self,
+        host: str,
+        port: int,
+        sender: str,
+        username: str | None = None,
+        password: str | None = None,
+    ) -> None:
         self._host, self._port, self._sender = host, port, sender
+        self._username = (username or "").strip() or None
+        # Пароль приложения Google показывают группами через пробел — SMTP его так не примет.
+        self._password = (password or "").replace(" ", "").strip() or None
 
     def send(self, message: Message) -> None:
         if not message.to_email:
@@ -26,7 +36,17 @@ class SmtpEmailSender:
         mail["To"] = message.to_email
         mail["Subject"] = message.subject
         mail.set_content(message.body)
-        with smtplib.SMTP(self._host, self._port, timeout=10) as smtp:
+        # 465 — сразу TLS (SMTP_SSL). 587 и остальные с логином — STARTTLS.
+        # Без логина (MailHog) соединение остаётся открытым SMTP.
+        if self._port == 465:
+            smtp = smtplib.SMTP_SSL(self._host, self._port, timeout=10)
+        else:
+            smtp = smtplib.SMTP(self._host, self._port, timeout=10)
+        with smtp:
+            if self._username and self._password:
+                if self._port != 465:
+                    smtp.starttls()
+                smtp.login(self._username, self._password)
             smtp.send_message(mail)
 
 
@@ -53,6 +73,12 @@ def get_notifier() -> EmailAndSmsNotifier:
     """Зависимость FastAPI. В тестах подменяется на FakeNotifier."""
     settings = get_settings()
     return EmailAndSmsNotifier(
-        SmtpEmailSender(settings.smtp_host, settings.smtp_port, settings.mail_from),
+        SmtpEmailSender(
+            settings.smtp_host,
+            settings.smtp_port,
+            settings.mail_from,
+            settings.smtp_user,
+            settings.smtp_password,
+        ),
         SmsStub(),
     )
