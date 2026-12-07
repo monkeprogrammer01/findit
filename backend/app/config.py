@@ -24,9 +24,12 @@ class Settings(BaseSettings):
     photo_storage_limit_bytes: int = 10 * 1024**3  # C-01: всё хранилище не больше 10 ГБ
     photos_per_item: int = 5
 
-    # BE-11: уведомления; по умолчанию MailHog из docker-compose
+    # BE-11: уведомления. Пустые user/password — локальный MailHog без логина.
+    # Gmail: smtp.gmail.com:587, user и mail_from — этот ящик, password — пароль приложения.
     smtp_host: str = "localhost"
     smtp_port: int = 1025
+    smtp_user: str | None = None
+    smtp_password: str | None = None
     mail_from: str = "FindIt <noreply@findit.local>"
 
     # Milestone 4: observability and deployment

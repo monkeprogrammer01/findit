@@ -65,6 +65,36 @@ def test_smtp_sender_builds_email(monkeypatch):
     assert sent[0]["Subject"] == "Subject"
 
 
+def test_smtp_sender_uses_starttls_and_login(monkeypatch):
+    calls = []
+
+    class FakeSMTP:
+        def __init__(self, host, port, timeout):
+            assert (host, port) == ("smtp.gmail.com", 587)
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+        def starttls(self):
+            calls.append("starttls")
+
+        def login(self, username, password):
+            calls.append((username, password))
+
+        def send_message(self, mail):
+            calls.append(mail["From"])
+
+    monkeypatch.setattr(gateway.smtplib, "SMTP", FakeSMTP)
+    sender = gateway.SmtpEmailSender(
+        "smtp.gmail.com", 587, "me@gmail.com", " me@gmail.com ", " abcd efgh "
+    )
+    sender.send(Message("a@stu.sdu.edu.kz", None, "Subject", "Body"))
+    assert calls == ["starttls", ("me@gmail.com", "abcdefgh"), "me@gmail.com"]
+
+
 def test_phone_only_user_goes_to_sms_stub():
     calls = []
 
