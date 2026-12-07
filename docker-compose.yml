@@ -1,12 +1,51 @@
+# FindIt — reproducible deployment (Milestone 4, Option B, ADR-004).
+#
+#   cp .env.example .env
+#   docker compose up -d --build
+#
+# Web app:      http://localhost:${WEB_PORT:-8080}
+# API + docs:   http://localhost:${WEB_PORT:-8080}/api/docs
+# MailHog:      http://localhost:${MAILHOG_UI_PORT:-8025}
+#
+# For backend development with auto-reload run only `docker compose up -d db mailhog`
+# and start uvicorn on the host (see README).
+
+x-backend: &backend
+  build: ./backend
+  restart: unless-stopped
+  environment: &backend-env
+    FINDIT_ENVIRONMENT: ${FINDIT_ENVIRONMENT:-local}
+    FINDIT_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+    FINDIT_ENCRYPTION_KEY: ${FINDIT_ENCRYPTION_KEY:-}
+    FINDIT_CAMPUS_ID_HASH_KEY: ${FINDIT_CAMPUS_ID_HASH_KEY:-dev-only-change-me}
+    FINDIT_OIDC_JWKS_URL: ${FINDIT_OIDC_JWKS_URL:-}
+    FINDIT_METRICS_TOKEN: ${FINDIT_METRICS_TOKEN:-}
+    FINDIT_CORS_ORIGINS: '["http://localhost:${WEB_PORT:-8080}"]'
+    FINDIT_ROOT_PATH: /api
+    FINDIT_LOG_FORMAT: json
+    FINDIT_DEV_SSO_KEY_FILE: /app/storage/dev-sso/key.pem
+    FINDIT_PHOTO_STORAGE_DIR: /app/storage/photos
+    FINDIT_SMTP_HOST: mailhog
+    FINDIT_SMTP_PORT: 1025
+  volumes:
+    - photos:/app/storage/photos
+    - devsso:/app/storage/dev-sso
+  depends_on:
+    migrate:
+      condition: service_completed_successfully
+    mailhog:
+      condition: service_started
+
 services:
   db:
     image: postgres:17
+    restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER in .env}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
       POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB in .env}
     ports:
-      - "${POSTGRES_PORT:-5432}:5432"
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -15,36 +54,47 @@ services:
       timeout: 3s
       retries: 5
 
-  backend:
+  # One-shot job: brings the schema to the latest Alembic revision, then exits.
+  # Running it once here (not in every backend) avoids two instances racing.
+  migrate:
     build: ./backend
+    command: ["alembic", "upgrade", "head"]
     environment:
-      FINDIT_ENVIRONMENT: ${FINDIT_ENVIRONMENT:-local}
-      FINDIT_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
-      FINDIT_PHOTO_STORAGE_DIR: /app/storage/photos
-      FINDIT_SMTP_HOST: mailhog
-      FINDIT_SMTP_PORT: 1025
-    ports:
-      - "${BACKEND_PORT:-8000}:8000"
-    volumes:
-      - photos:/app/storage/photos
+      <<: *backend-env
     depends_on:
       db:
         condition: service_healthy
-      mailhog:
-        condition: service_started
-    healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
-      interval: 10s
-      timeout: 3s
-      retries: 5
 
-  # BE-11: тестовый SMTP-сервер, все письма видно на http://localhost:8025
+  backend-a:
+    <<: *backend
+    ports:
+      - "127.0.0.1:${BACKEND_PORT:-8000}:8000"   # direct access for Swagger/debugging
+
+  backend-b:
+    <<: *backend
+    environment:
+      <<: *backend-env
+      FINDIT_SCHEDULER_ENABLED: "false"   # the daily retention job runs on backend-a only
+
+  web:
+    build: ./frontend
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-8080}:80"
+    depends_on:
+      backend-a:
+        condition: service_healthy
+      backend-b:
+        condition: service_healthy
+
+  # Test SMTP server: every email the backend sends is visible in its web UI.
   mailhog:
     image: mailhog/mailhog:v1.0.1
     ports:
-      - "${MAILHOG_SMTP_PORT:-1025}:1025"
-      - "${MAILHOG_UI_PORT:-8025}:8025"
+      - "127.0.0.1:${MAILHOG_SMTP_PORT:-1025}:1025"
+      - "127.0.0.1:${MAILHOG_UI_PORT:-8025}:8025"
 
 volumes:
   pgdata:
   photos:
+  devsso:

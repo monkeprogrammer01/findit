@@ -1,0 +1,47 @@
+# FindIt alert rules (ADR-005). Load into Prometheus with `rule_files:`.
+# Scrape config: both backend instances, path /metrics, bearer token FINDIT_METRICS_TOKEN.
+groups:
+  - name: findit
+    rules:
+      - alert: FindItInstanceDown
+        expr: up{job="findit"} == 0
+        for: 1m
+        labels: {severity: page}
+        annotations:
+          summary: "Backend instance {{ $labels.instance }} is down (QA-1)"
+
+      - alert: FindItHighErrorRate
+        expr: |
+          sum(rate(findit_http_requests_total{status=~"5.."}[5m]))
+            / sum(rate(findit_http_requests_total[5m])) > 0.02
+        for: 5m
+        labels: {severity: page}
+        annotations:
+          summary: "More than 2% of API requests fail with 5xx"
+
+      - alert: FindItSearchSlow
+        expr: |
+          histogram_quantile(0.95, sum by (le) (rate(
+            findit_http_request_duration_seconds_bucket{route="/found-items", method="GET"}[5m]))) > 1.5
+        for: 10m
+        labels: {severity: ticket}
+        annotations:
+          summary: "Search p95 is above 1.5 s (QA-2)"
+
+      - alert: FindItForbiddenSpike
+        expr: sum(increase(findit_auth_failures_total{status="403"}[10m])) > 20
+        labels: {severity: ticket}
+        annotations:
+          summary: "Many 403s in 10 minutes: someone may be probing private claim data (QA-3)"
+
+      - alert: FindItNotificationsFailing
+        expr: increase(findit_notification_failures_total[15m]) > 5
+        labels: {severity: ticket}
+        annotations:
+          summary: "Email/SMS gateway rejects messages; students do not get match or pickup notices"
+
+      - alert: FindItRetentionJobFailed
+        expr: increase(findit_retention_job_runs_total{result="failed"}[1d]) > 0
+        labels: {severity: ticket}
+        annotations:
+          summary: "The daily 90-day retention job failed (FR-06)"

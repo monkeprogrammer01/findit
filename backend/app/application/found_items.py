@@ -15,6 +15,7 @@ from app.infrastructure.db.models import (
     ItemCategory,
     VerificationQuestion,
 )
+from app.infrastructure.observability import BUSINESS_EVENTS
 from app.infrastructure.storage.photos import PhotoStore
 
 # Тип файла определяем по первым байтам, а не по имени или Content-Type от клиента
@@ -47,6 +48,7 @@ def create_item(db: Session, admin_id: int, data: dict, questions: list[dict]) -
         )
     db.commit()
     db.refresh(item)
+    BUSINESS_EVENTS.labels("found_item_cataloged").inc()
     return item
 
 

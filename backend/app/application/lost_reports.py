@@ -2,6 +2,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.infrastructure.db.models import LostReport
+from app.infrastructure.observability import BUSINESS_EVENTS
 
 
 def create_report(db: Session, author_id: int, data: dict) -> LostReport:
@@ -9,6 +10,7 @@ def create_report(db: Session, author_id: int, data: dict) -> LostReport:
     db.add(report)
     db.commit()
     db.refresh(report)
+    BUSINESS_EVENTS.labels("lost_report_created").inc()
     return report
 
 
