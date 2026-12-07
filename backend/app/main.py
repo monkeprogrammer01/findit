@@ -4,7 +4,17 @@ from fastapi.responses import JSONResponse
 
 from app.application.errors import BusinessRuleError, NotFoundError, StorageLimitError
 from app.config import get_settings
-from app.interface.api import admin, claims, dev_sso, found_items, health, lost_reports, me, reports
+from app.interface.api import (
+    accounts,
+    admin,
+    claims,
+    dev_sso,
+    found_items,
+    health,
+    lost_reports,
+    me,
+    reports,
+)
 from app.interface.lifespan import lifespan
 
 # Ошибки прикладного слоя -> HTTP-коды, в одном месте для всех роутеров
@@ -27,6 +37,7 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
     )
     app.include_router(health.router)
+    app.include_router(accounts.router)
     app.include_router(me.router)
     app.include_router(admin.router)
     app.include_router(reports.router)

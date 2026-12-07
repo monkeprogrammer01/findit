@@ -1,5 +1,6 @@
 import hashlib
 import hmac
+import re
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -7,6 +8,27 @@ from sqlalchemy.orm import Session
 from app.config import get_settings
 from app.infrastructure.auth.tokens import TokenClaims
 from app.infrastructure.db.models import User, UserRole
+
+CAMPUS_DOMAIN = "sdu.edu.kz"
+_LOCAL_PART = re.compile(r"[a-z0-9][a-z0-9._-]{0,63}")
+# Эти адреса задают роль при регистрации. Остальные @sdu.edu.kz становятся студентами.
+STAFF_ROLES = {
+    "desk001@sdu.edu.kz": UserRole.desk_admin,
+    "admin001@sdu.edu.kz": UserRole.sys_admin,
+}
+
+
+def parse_campus_email(email: str) -> tuple[str, str] | None:
+    """Возвращает (логин, почта) для @sdu.edu.kz, иначе None."""
+    address = email.strip().lower()
+    local, _, domain = address.partition("@")
+    if domain != CAMPUS_DOMAIN or not _LOCAL_PART.fullmatch(local):
+        return None
+    return local, address
+
+
+def role_for_email(address: str) -> UserRole:
+    return STAFF_ROLES.get(address, UserRole.student)
 
 
 def hash_campus_id(campus_id: str) -> str:

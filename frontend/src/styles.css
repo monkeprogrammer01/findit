@@ -193,6 +193,21 @@ a:focus-visible {
   margin-top: 4px;
 }
 
+.auth-switch {
+  margin-top: 16px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--primary);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.auth-switch:hover {
+  color: var(--primary-hover);
+}
+
 .alert-error {
   margin-top: 16px;
   padding: 10px 12px;
