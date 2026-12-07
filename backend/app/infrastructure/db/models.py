@@ -95,6 +95,8 @@ class User(Base):
     role: Mapped[UserRole] = mapped_column(_enum(UserRole), default=UserRole.student)
     email: Mapped[str | None] = mapped_column(EncryptedString(512))
     phone: Mapped[str | None] = mapped_column(EncryptedString(512))
+    # хэш пароля; самого пароля в базе нет. Пусто у учёток, созданных до локального входа
+    password_hash: Mapped[str | None] = mapped_column(String(200))
     created_at: Mapped[datetime] = _now()
 
 
