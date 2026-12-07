@@ -1,5 +1,7 @@
 """BE-11: шаблоны писем, SMTP-отправка и SMS-заглушка без настоящих серверов."""
 
+import socket
+
 import pytest
 from fastapi import BackgroundTasks
 
@@ -93,6 +95,39 @@ def test_smtp_sender_uses_starttls_and_login(monkeypatch):
     )
     sender.send(Message("a@stu.sdu.edu.kz", None, "Subject", "Body"))
     assert calls == ["starttls", ("me@gmail.com", "abcdefgh"), "me@gmail.com"]
+
+
+def test_smtp_resolves_ipv4_before_connect(monkeypatch):
+    families = []
+
+    def record(host, port, family=0, type=0, proto=0, flags=0):
+        families.append(family)
+        return [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("1.2.3.4", port))]
+
+    class FakeSMTP:
+        def __init__(self, host, port, timeout):
+            socket.getaddrinfo(host, port)
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+        def starttls(self):
+            pass
+
+        def login(self, username, password):
+            pass
+
+        def send_message(self, mail):
+            pass
+
+    monkeypatch.setattr(gateway.socket, "getaddrinfo", record)
+    monkeypatch.setattr(gateway.smtplib, "SMTP", FakeSMTP)
+    sender = gateway.SmtpEmailSender("smtp.gmail.com", 587, "me@gmail.com", "me@gmail.com", "pw")
+    sender.send(Message("a@stu.sdu.edu.kz", None, "Subject", "Body"))
+    assert families == [socket.AF_INET]
 
 
 def test_phone_only_user_goes_to_sms_stub():

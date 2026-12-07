@@ -6,12 +6,24 @@ Email уходит по SMTP; в локальной разработке это 
 
 import logging
 import smtplib
+import socket
 from email.message import EmailMessage
 
 from app.application.notifications import Message
 from app.config import get_settings
 
 log = logging.getLogger("findit.notifications")
+
+
+def _ipv4_only(getaddrinfo):
+    """Оставить только IPv4. У Render нет маршрута IPv6, и первый адрес Gmail даёт ENETUNREACH."""
+
+    def ipv4_only(host, port, family=0, type=0, proto=0, flags=0):
+        if family in (0, socket.AF_UNSPEC):
+            family = socket.AF_INET
+        return getaddrinfo(host, port, family, type, proto, flags)
+
+    return ipv4_only
 
 
 class SmtpEmailSender:
@@ -38,10 +50,15 @@ class SmtpEmailSender:
         mail.set_content(message.body)
         # 465 — сразу TLS (SMTP_SSL). 587 и остальные с логином — STARTTLS.
         # Без логина (MailHog) соединение остаётся открытым SMTP.
-        if self._port == 465:
-            smtp = smtplib.SMTP_SSL(self._host, self._port, timeout=10)
-        else:
-            smtp = smtplib.SMTP(self._host, self._port, timeout=10)
+        original = socket.getaddrinfo
+        socket.getaddrinfo = _ipv4_only(original)
+        try:
+            if self._port == 465:
+                smtp = smtplib.SMTP_SSL(self._host, self._port, timeout=10)
+            else:
+                smtp = smtplib.SMTP(self._host, self._port, timeout=10)
+        finally:
+            socket.getaddrinfo = original
         with smtp:
             if self._username and self._password:
                 if self._port != 465:
