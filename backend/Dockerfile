@@ -15,12 +15,15 @@ RUN pip install -r requirements.txt
 COPY alembic.ini ./
 COPY alembic ./alembic
 COPY app ./app
+COPY docker-entrypoint.py ./
 
-# The photos volume inherits this ownership when Docker creates it.
+# Процесс слушает порт уже как findit. Entrypoint остаётся root только чтобы
+# отдать ему постоянный диск Render, который монтируется с правами root.
 RUN useradd --create-home --uid 1000 findit \
     && mkdir -p /app/storage/photos /app/storage/dev-sso \
     && chown -R findit:findit /app/storage
-USER findit
+
+ENTRYPOINT ["python", "/app/docker-entrypoint.py"]
 
 EXPOSE 8000
 
