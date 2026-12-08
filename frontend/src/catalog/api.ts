@@ -44,7 +44,7 @@ export function readCatalogQuery(params: URLSearchParams): CatalogQuery {
   };
 }
 
-export function catalogSearch(query: CatalogQuery): string {
+export function catalogSearch(query: CatalogQuery, studentView = false): string {
   const params = new URLSearchParams();
   if (query.q) params.set("q", query.q);
   if (query.category) params.set("category", query.category);
@@ -53,13 +53,18 @@ export function catalogSearch(query: CatalogQuery): string {
   if (query.date_from) params.set("date_from", query.date_from);
   if (query.date_to) params.set("date_to", query.date_to);
   if (query.offset) params.set("offset", String(query.offset));
+  if (studentView) params.set("public", "true");
   params.set("limit", "20");
   const text = params.toString();
   return text ? `/found-items?${text}` : "/found-items?limit=20";
 }
 
-export function loadCatalog(token: string, query: CatalogQuery): Promise<FoundItemPage> {
-  return api<FoundItemPage>(catalogSearch(query), { token });
+export function loadCatalog(
+  token: string,
+  query: CatalogQuery,
+  studentView = false,
+): Promise<FoundItemPage> {
+  return api<FoundItemPage>(catalogSearch(query, studentView), { token });
 }
 
 export function loadItem(token: string, id: number): Promise<FoundItem> {

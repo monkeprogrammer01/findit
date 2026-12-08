@@ -193,10 +193,13 @@ def search_found_items(
     ] = None,
     limit: Annotated[int, Query(ge=1, le=100)] = 20,
     offset: Annotated[int, Query(ge=0)] = 0,
+    public: Annotated[
+        bool, Query(description="Для стойки: тот же список, что видит студент")
+    ] = False,
 ):
     if date_from and date_to and date_from > date_to:
         raise HTTPException(status_code=422, detail="date_from must not be after date_to")
-    if user.role == UserRole.student:
+    if user.role == UserRole.student or public:
         statuses = service.VISIBLE_TO_STUDENTS
         if item_status is not None:
             statuses = tuple(s for s in statuses if s == item_status)
