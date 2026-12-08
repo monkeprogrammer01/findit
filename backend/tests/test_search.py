@@ -105,6 +105,9 @@ def test_students_do_not_see_returned_items_but_staff_do(client, catalog, sessio
     assert search(client, status="returned")["total"] == 0
     assert titles(search(client, who=ADMIN, status="returned")) == ["Red bag"]
     assert search(client, who=ADMIN)["total"] == 5
+    preview = search(client, who=ADMIN, public="true")
+    assert "Red bag" not in titles(preview)
+    assert preview["total"] == 4
 
 
 def test_results_never_contain_secret_fields(client, catalog):

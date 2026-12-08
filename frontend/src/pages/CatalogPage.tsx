@@ -16,7 +16,7 @@ import { SearchIcon } from "../components/icons";
 
 const FILTER_KEYS = ["q", "category", "location", "color", "date_from", "date_to"] as const;
 
-export function CatalogPage() {
+export function CatalogPage({ desk = false }: { desk?: boolean }) {
   const { token } = useAuth();
   const [params, setParams] = useSearchParams();
   const query = readCatalogQuery(params);
@@ -29,7 +29,7 @@ export function CatalogPage() {
     let cancelled = false;
     setLoading(true);
     setError(null);
-    loadCatalog(token, query)
+    loadCatalog(token, query, desk)
       .then((result) => {
         if (!cancelled) setPage(result);
       })
@@ -44,7 +44,7 @@ export function CatalogPage() {
     return () => {
       cancelled = true;
     };
-  }, [token, params]);
+  }, [token, params, desk]);
 
   function applyFilters(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -73,7 +73,11 @@ export function CatalogPage() {
       <div className="page-header">
         <div>
           <h1>На хранении</h1>
-          <p>Вещи, которые ещё можно забрать. Место на стойке здесь не показывается.</p>
+          <p>
+            {desk
+              ? "Так каталог видит студент: только вещи, которые ещё можно забрать. Ячейка и секретные ответы скрыты."
+              : "Вещи, которые ещё можно забрать. Место на стойке здесь не показывается."}
+          </p>
         </div>
       </div>
 
@@ -131,7 +135,11 @@ export function CatalogPage() {
           </p>
           <div className="item-list">
             {page.items.map((item) => (
-              <Link key={item.id} className="item-row" to={`/items/${item.id}${params.toString() ? `?${params}` : ""}`}>
+              <Link
+                key={item.id}
+                className="item-row"
+                to={`${desk ? "/desk" : ""}/items/${item.id}${params.toString() ? `?${params}` : ""}`}
+              >
                 <ItemPhoto className="thumb" url={item.photo_urls[0]} alt="" />
                 <span className="item-copy">
                   <span className="item-title">{item.title}</span>

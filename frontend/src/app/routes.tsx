@@ -37,6 +37,8 @@ export function AppRoutes() {
         </Route>
 
         <Route element={<RoleGate allow={["desk_admin"]} />}>
+          <Route path="/desk/catalog" element={<CatalogPage desk />} />
+          <Route path="/desk/items/:id" element={<ItemPage desk />} />
           <Route path="/desk/claims" element={<DeskClaimsPage />} />
           <Route path="/desk/claims/:id" element={<DeskClaimPage />} />
           <Route path="/desk/intake" element={<IntakePage />} />

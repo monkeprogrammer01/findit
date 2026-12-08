@@ -14,6 +14,7 @@ const NAV: Record<Role, NavItem[]> = {
     { to: "/claims", label: "Мои заявки" },
   ],
   desk_admin: [
+    { to: "/desk/catalog", label: "Каталог", end: true },
     { to: "/desk/claims", label: "Заявки" },
     { to: "/desk/intake", label: "Принять вещь" },
     { to: "/desk/handover", label: "Выдача" },

@@ -7,7 +7,7 @@ import { CATEGORY_LABEL, formatFoundDate, LOCATION_LABEL, STATUS_LABEL } from ".
 import { ClaimForm } from "../components/ClaimForm";
 import { ItemPhoto } from "../components/ItemPhoto";
 
-export function ItemPage() {
+export function ItemPage({ desk = false }: { desk?: boolean }) {
   const { token } = useAuth();
   const { id } = useParams();
   const [params] = useSearchParams();
@@ -15,7 +15,7 @@ export function ItemPage() {
   const [item, setItem] = useState<FoundItem | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const back = `/${params.toString() ? `?${params}` : ""}`;
+  const back = `${desk ? "/desk/catalog" : "/"}${params.toString() ? `?${params}` : ""}`;
 
   useEffect(() => {
     if (!token || !Number.isInteger(itemId) || itemId < 1) {
@@ -55,12 +55,12 @@ export function ItemPage() {
           {error}
         </p>
       ) : null}
-      {item && token ? <ItemCard item={item} token={token} /> : null}
+      {item && token ? <ItemCard item={item} token={token} claim={!desk} /> : null}
     </>
   );
 }
 
-function ItemCard({ item, token }: { item: FoundItem; token: string }) {
+function ItemCard({ item, token, claim }: { item: FoundItem; token: string; claim: boolean }) {
   const [active, setActive] = useState(0);
   const photo = item.photo_urls[active] ?? item.photo_urls[0];
 
@@ -98,7 +98,7 @@ function ItemCard({ item, token }: { item: FoundItem; token: string }) {
           {item.color ? ` · ${item.color}` : ""}
         </p>
         {item.description ? <p className="detail-text">{item.description}</p> : null}
-        <ClaimForm token={token} itemId={item.id} status={item.status} />
+        {claim ? <ClaimForm token={token} itemId={item.id} status={item.status} /> : null}
       </div>
     </article>
   );
